@@ -15,7 +15,7 @@ def check(name, cond, detail=""):
 asked = []
 builtins.input = lambda q="": asked.append(q) or "n"           # a person who would answer "n" to everything
 w.sys.stdin.isatty = lambda: True; w.sys.stdout.isatty = lambda: True   # a terminal is attached (Hermes's pty)
-os.environ.pop("DRY_SETUP_DEFAULTS", None)
+os.environ.pop("DRY_SETUP_DEFAULTS", None); os.environ.pop("HERMES_SESSION_ID", None)
 check("on a terminal without the switch it asks", w._yes("Tools?") is False and len(asked) == 1)
 for v in ("1", "yes", "TRUE"):
     asked.clear(); os.environ["DRY_SETUP_DEFAULTS"] = v
@@ -23,4 +23,8 @@ for v in ("1", "yes", "TRUE"):
     check(f"DRY_SETUP_DEFAULTS={v}: a text question takes its default without asking", w._ask("Your Dry address", "https://dry.ai") == "https://dry.ai" and not asked)
 os.environ["DRY_SETUP_DEFAULTS"] = "0"; asked.clear()
 check("DRY_SETUP_DEFAULTS=0 asks as before", w._yes("Tools?") is False and len(asked) == 1)
+os.environ.pop("DRY_SETUP_DEFAULTS", None); asked.clear(); os.environ["HERMES_SESSION_ID"] = "local-abc123"
+check("run by Hermes's terminal tool (HERMES_SESSION_ID set, no switch): takes the defaults without asking", w._yes("Tools?") is True and w._ask("Your Dry address", "https://dry.ai") == "https://dry.ai" and not asked)
+os.environ["HERMES_SESSION_ID"] = "  "; asked.clear()
+check("an empty HERMES_SESSION_ID is not an agent: it asks", w._yes("Tools?") is False and len(asked) == 1)
 print(f"\n{n - fails} passed · {fails} failed"); sys.exit(1 if fails else 0)
