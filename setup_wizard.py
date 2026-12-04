@@ -3,7 +3,9 @@
 Hermes hands the whole setup to the provider (post_setup): this wizard signs in with the browser (oauth_flow), makes dry the
 memory provider, adds Dry's MCP tools with the same token (so the agent can also build spaces, types, records and pages),
 asks where live alerts go, and ends with the status line. Every question has a default — Enter is always a safe answer —
-and with no terminal attached it takes the defaults and asks nothing.
+and with no terminal attached it takes the defaults and asks nothing. DRY_SETUP_DEFAULTS=1 does the same with a terminal attached: an
+agent that runs this setup for its person (dry.ai/mcp tells Hermes to) starts it under a pseudo-terminal, and must not be left
+answering questions after the person has approved the sign-in.
 """
 from __future__ import annotations
 
@@ -20,6 +22,8 @@ DEFAULT_URL = "https://dry.ai"
 
 
 def _tty() -> bool:
+    if (os.environ.get("DRY_SETUP_DEFAULTS") or "").strip().lower() in ("1", "yes", "true"):
+        return False
     return sys.stdin.isatty() and sys.stdout.isatty()
 
 
@@ -149,5 +153,9 @@ def run_setup(hermes_home: str, config: dict, *, sign_in=None) -> dict:
     print(f"  ✓ Live alerts: {'→ ' + where + ' (they run inside the gateway)' if where else 'off — turn on later with /dry watch on <target>'}")
 
     print("\n  " + status_summary(hermes_home))
-    print("\n  Done. Start a new chat" + (" and restart the gateway (`hermes gateway restart`)" if (where or react) else "") + ".\n")
+    if (os.environ.get("DRY_SETUP_DEFAULTS") or "").strip().lower() in ("1", "yes", "true"):
+        # run by the agent for its person: the agent must not restart the gateway it may be answering through
+        print("\n  Done. Tell the person to start a new chat with /new (in a messaging app: send /restart once, then /new).\n")
+    else:
+        print("\n  Done. Start a new chat" + (" and restart the gateway (`hermes gateway restart`)" if (where or react) else "") + ".\n")
     return {"email": me.get("email"), "base": base, "mcp": mcp, "alerts": where, "react": react}
