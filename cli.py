@@ -1,15 +1,25 @@
 """`hermes dry …` — shown while dry is the active memory provider.
 
-Hermes loads this file on its own (not as part of the plugin package), so it reaches the plugin through the memory loader."""
+Hermes loads this file on its own (not as part of the plugin package), so it loads the plugin package that sits beside it.
+It imports nothing private from Hermes (Hermes 1.0 publishes the modules a plugin may import; the memory loader is not one)."""
+import importlib.util
+import os
 import sys
 
 
 def _plugin():
-    from plugins.memory import load_memory_provider
-    provider = load_memory_provider("dry")
-    if provider is None:
-        raise SystemExit("The dry memory provider is not installed or not available (DRY_TOKEN missing?).")
-    return sys.modules[type(provider).__module__]
+    init = os.path.join(os.path.dirname(os.path.abspath(__file__)), "__init__.py")
+    for mod in list(sys.modules.values()):   # already loaded by Hermes in this process: use that one
+        if os.path.abspath(getattr(mod, "__file__", "") or "") == init and hasattr(mod, "status_summary"):
+            return mod
+    name = "dry_hermes_cli_plugin"
+    spec = importlib.util.spec_from_file_location(name, init, submodule_search_locations=[os.path.dirname(init)])
+    if spec is None or spec.loader is None:
+        raise SystemExit("The dry plugin could not be loaded from " + os.path.dirname(init))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _run(args) -> None:
