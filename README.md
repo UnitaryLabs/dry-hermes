@@ -17,7 +17,7 @@ Dry becomes [Hermes Agent](https://hermes-agent.nousresearch.com)'s long-term me
   misses nothing: the stream resumes from the last change it saw.
 - **Reacts on its own** (on by default, asked during setup). When **other people** change your spaces, Hermes starts a
   turn by itself in your chat with it on a messaging app (Telegram and the like). It tells you what changed and suggests a
-  next step, or follows any standing instructions you gave it ("when a bug is filed, summarise it"). Guard rails: only
+  next step, or follows any standing instructions you gave it ("when a bug is filed, summarize it"). Guard rails: only
   other people's changes, never your own or its own; changes are batched; at most 6 reactions an hour, then a plain alert.
   `/dry watch react off` turns it off. It needs the gateway running and a chat you have had with Hermes there.
 - **Session notes.** When a conversation ends, or before Hermes compresses a long one, its lasting points (decisions,
@@ -39,13 +39,23 @@ Dry becomes [Hermes Agent](https://hermes-agent.nousresearch.com)'s long-term me
   - Both are ordinary skills in `~/.hermes/skills/dry/`: you or your agent can edit them. An update refreshes a skill you
     have not edited and leaves an edited one alone.
 
-Building in Dry (spaces, types, records, pages) goes through **Dry's MCP server**, which you connect separately (step 4).
+Building in Dry (spaces, types, records, pages) goes through **Dry's MCP server**, which setup connects for you with the same sign-in (step 3 below).
 This plugin adds the memory and the know-how on top. It does not duplicate those tools.
 
 It is one plugin of two kinds (`kind: standalone`): a **memory provider** named `dry` plus a **general plugin** that
 provides the command and the skills. It has no Python dependencies.
 
-## Install — two commands
+## Install — one sentence
+
+Tell Hermes:
+
+> Go to dry.ai/mcp and set up Dry.
+
+Hermes reads the setup page, installs this plugin, connects Dry's tools and starts the sign-in. You do one thing: approve
+it (in the browser, or from your phone with a short code when Hermes runs on a server). Then start a new chat. No Dry
+account yet? Sign up at https://dry.ai/sign-up.
+
+### Or by hand: two commands
 
 ```bash
 hermes plugins install UnitaryLabs/dry-hermes --enable
